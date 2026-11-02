@@ -44,7 +44,9 @@ async function bootstrap() {
 
   // Porta que o seu servidor está rodando (vimos no seu log que é a 3002)
   const port = process.env.PORT || 3002;
-  await app.listen(port);
+  // Só localhost: este serviço só deve ser alcançado pelo gateway, na mesma máquina — nunca
+  // diretamente pela rede (ver plano de modo Servidor/Cliente, seção de hardening).
+  await app.listen(port, '127.0.0.1');
   
   console.log(`\n🚀 Aplicação executando em: http://localhost:${port}`);
   console.log(`📊 Documentação Swagger disponível em: http://localhost:${port}/api\n`);

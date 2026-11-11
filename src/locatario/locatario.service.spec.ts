@@ -62,4 +62,16 @@ describe('LocatarioService - busca', () => {
     expect(args.where.AND).toHaveLength(1);
     expect(prisma.locatario.count).toHaveBeenCalledWith({ where: args.where });
   });
+
+  it('findAll sem status esconde os locatários inativados', async () => {
+    await service.findAll({} as any);
+
+    expect(prisma.locatario.findMany.mock.calls[0][0].where.status).toBe('ATIVO');
+  });
+
+  it('findAll com status=INATIVO traz só os inativados', async () => {
+    await service.findAll({ status: 'INATIVO' } as any);
+
+    expect(prisma.locatario.findMany.mock.calls[0][0].where.status).toBe('INATIVO');
+  });
 });

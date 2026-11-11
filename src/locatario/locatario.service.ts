@@ -63,7 +63,9 @@ export class LocatarioService {
     const skip = (page - 1) * limit;
 
     const where = {
-      status: query.status,
+      // Sem "status" informado na query, esconde os inativados (exclusão lógica) por padrão —
+      // "status=INATIVO" explícito é usado pela tela de reativação do ADMIN.
+      status: (query.status ?? 'ATIVO') as any,
       email: query.email
         ? {
             contains: query.email,

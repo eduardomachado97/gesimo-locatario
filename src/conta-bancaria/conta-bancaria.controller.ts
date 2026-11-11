@@ -8,17 +8,24 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ContaBancariaService } from './conta-bancaria.service';
 import { CriarContaBancariaDto } from './dto/criar-conta-bancaria.dto';
 import { AtualizarContaBancariaDto } from './dto/atualizar-conta-bancaria.dto';
 import { QueryContaBancariaDto } from './dto/query-conta-bancaria.dto';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../common/guards/roles.guard';
+import { Roles } from '../common/decorators/roles.decorator';
 
-//Catálogo de contas de depósito (não é um cadastro de pessoa). Sem guard, como o restante deste
-//serviço: a autenticação/autorização é feita pelo gateway. Qualquer usuário autenticado pode
-//cadastrar/editar contas — não há distinção de papel para este recurso.
+//Catálogo de contas de depósito (não é um cadastro de pessoa). Qualquer usuário autenticado pode
+//cadastrar/editar contas — não há distinção de papel para este recurso, exceto a exclusão
+//definitiva (ADMIN-only, mesmo padrão de dois níveis usado no resto do sistema).
 @ApiTags('Contas Bancárias')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('USER', 'ADMIN')
 @Controller('contas-bancarias')
 export class ContaBancariaController {
   constructor(private readonly contaBancariaService: ContaBancariaService) {}
@@ -76,6 +83,7 @@ export class ContaBancariaController {
   }
 
   @Delete(':id/hard')
+  @Roles('ADMIN')
   @ApiOperation({summary: 'Excluir definitivamente uma conta bancária'})
   async removerDefinitivo(@Param('id', ParseIntPipe) id: number) {
     return await this.contaBancariaService.removerDefinitivo(id);

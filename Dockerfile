@@ -31,42 +31,15 @@ COPY . .
 # ---------------------------------------------------
 RUN npm run build
 
+ENV NODE_ENV=production
+
 # Expõe a porta definida para a API do seu microsserviço
 EXPOSE 3002
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD node -e "fetch('http://localhost:' + (process.env.PORT || 3002) + '/health').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
 
 # ---------------------------------------------------
 # PASSO DE PRODUÇÃO 2: Rodar o JavaScript puro
 # Mais rápido, mais seguro e consome menos memória RAM
 # ---------------------------------------------------
 CMD ["node", "dist/src/main"]
-
-
-# # -----------------------------
-# # BUILD STAGE
-# # -----------------------------
-# FROM node:20-alpine AS build
-
-# WORKDIR /app
-
-# COPY package*.json ./
-# RUN npm install
-
-# COPY . .
-
-# RUN npm run build
-
-# # -----------------------------
-# # RUN STAGE
-# # -----------------------------
-# FROM node:20-alpine
-
-# WORKDIR /app
-
-# COPY package*.json ./
-# RUN npm install --only=production
-
-# COPY --from=build /app/dist ./dist
-
-# EXPOSE 3002
-
-# CMD ["node", "dist/main"]

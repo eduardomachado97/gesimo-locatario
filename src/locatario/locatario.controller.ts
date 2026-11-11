@@ -7,6 +7,7 @@ import {
   Patch,
   Delete,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 
 import { LocatarioService } from './locatario.service';
@@ -22,9 +23,16 @@ import {
   ApiBody,
   ApiQuery,
   ApiParam,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../common/guards/roles.guard';
+import { Roles } from '../common/decorators/roles.decorator';
 
 @ApiTags('Locatário')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('USER', 'ADMIN')
 @Controller('locatarios')
 export class LocatarioController {
   constructor(private readonly locatarioService: LocatarioService) {}
@@ -85,6 +93,7 @@ export class LocatarioController {
   }
 
   @Delete(':id/hard')
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Hard Delete: Remover o locatário definitivamente' })
   @ApiParam({ name: 'id', type: String, description: 'ID do Locatário' })
   @ApiResponse({ status: 200, description: 'Locatário removido com sucesso.' })

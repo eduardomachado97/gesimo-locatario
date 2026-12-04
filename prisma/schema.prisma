@@ -31,7 +31,10 @@ model PessoaFisica {
   nome          String  @db.VarChar(255)
   cpf           String  @unique(map: "cpf") @db.VarChar(14)
   rg            String? @db.VarChar(20)
-  estadoCivil   String? @map("estado_civil") @db.VarChar(50)
+  // Órgão que expediu o RG (ex.: SSP) e a UF dele. Opcionais, como o RG; nulos nos registros antigos.
+  orgaoExpedidor  String? @map("orgao_expedidor") @db.VarChar(20)
+  estadoExpedidor String? @map("estado_expedidor") @db.VarChar(2)
+  estadoCivil  String? @map("estado_civil") @db.VarChar(50)
   profissaoRamo String? @map("profissao_ramo") @db.VarChar(100)
 
   locatario Locatario @relation(fields: [locatarioId], references: [id], onDelete: Cascade, map: "fk_pf_locatario")

@@ -188,6 +188,8 @@ export class LocatarioService {
             nome: data.nome!,
             cpf: data.cpf!,
             rg: data.rg,
+            orgaoExpedidor: data.orgaoExpedidor,
+            estadoExpedidor: data.estadoExpedidor,
             estadoCivil: data.estadoCivil,
             profissaoRamo: data.profissaoRamo,
           },
@@ -225,11 +227,42 @@ export class LocatarioService {
   ) {
     await this.findOne(id);
 
-    return this.prisma.locatario.update({
-      where: {
-        id,
-      },
-      data,
+    // O front envia o formulário inteiro, mas só e-mail/endereço/telefone/status são colunas de
+    // "locatario": os dados de pessoa física/jurídica vivem em tabelas próprias e são separados aqui.
+    // CPF, CNPJ e "tipo" ficam de fora de propósito: identificam a pessoa (único + validação) e não
+    // são alterados pela edição.
+    const {
+      tipo: _tipo,
+      cpf: _cpf,
+      cnpj: _cnpj,
+      nome,
+      rg,
+      orgaoExpedidor,
+      estadoExpedidor,
+      estadoCivil,
+      profissaoRamo,
+      razaoSocial,
+      inscricaoEstadual,
+      ...dadosDoLocatario
+    } = data;
+
+    return this.prisma.$transaction(async (tx) => {
+      await tx.locatario.update({ where: { id }, data: dadosDoLocatario });
+
+      // updateMany: se o locatário não é daquele tipo, simplesmente não casa nenhuma linha.
+      await tx.pessoaFisica.updateMany({
+        where: { locatarioId: id },
+        data: { nome, rg, orgaoExpedidor, estadoExpedidor, estadoCivil, profissaoRamo },
+      });
+      await tx.pessoaJuridica.updateMany({
+        where: { locatarioId: id },
+        data: { razaoSocial, inscricaoEstadual },
+      });
+
+      return tx.locatario.findUnique({
+        where: { id },
+        include: { pessoaFisica: true, pessoaJuridica: true },
+      });
     });
   }
 

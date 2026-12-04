@@ -4,6 +4,8 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  Length,
+  MaxLength,
 } from 'class-validator';
 
 export enum TipoPessoa {
@@ -41,6 +43,17 @@ export class CreateLocatarioDto {
   @IsOptional()
   @IsString()
   rg?: string;
+
+  // Órgão expedidor do RG (ex.: SSP) e UF dele — opcionais, como o RG.
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  orgaoExpedidor?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(2, 2)
+  estadoExpedidor?: string;
 
   @IsOptional()
   @IsString()
